@@ -1,0 +1,130 @@
+name: CarLog
+options:
+  deploymentTarget:
+    iOS: '17.0'
+  developmentLanguage: en
+  knownRegions: [en, zh-Hans, zh-Hant, ja]
+settings:
+  base:
+    APP_ID: com.hgsldswk.carlog
+    APP_STORE_ID: "6841990388"
+    MARKETING_VERSION: '1.0'
+    CURRENT_PROJECT_VERSION: '1'
+    SWIFT_VERSION: '5.0'
+    TARGETED_DEVICE_FAMILY: '1'
+    CODE_SIGN_STYLE: Automatic
+targets:
+  CarLog:
+    type: application
+    platform: iOS
+    sources: [CarLog, Shared]
+    dependencies:
+      - target: CarLogWidget
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID)
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: CarLog AppStore
+    entitlements:
+      path: CarLog/CarLog.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.carlog]
+    info:
+      path: CarLog/Info.plist
+      properties:
+        CFBundleDisplayName: Car Maintenance Log
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Take receipt or odometer photos to add to your records.
+        APP_STORE_ID: $(APP_STORE_ID)
+        LSSupportsOpeningDocumentsInPlace: true
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.hgsldswk.carlog.backup
+            UTTypeDescription: CarLog Backup
+            UTTypeConformsTo: [public.json]
+            UTTypeTagSpecification:
+              public.filename-extension: [carlog]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: CarLog Backup
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSItemContentTypes: [com.hgsldswk.carlog.backup]
+  CarLogWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: CarLogWidget
+      - path: Shared
+        excludes: [Assets.xcassets/AppIcon.appiconset]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).widget
+        TARGETED_DEVICE_FAMILY: "1"
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: CarLog Widget AppStore
+    entitlements:
+      path: CarLogWidget/CarLogWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hgsldswk.carlog]
+    info:
+      path: CarLogWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Car Maintenance
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  CarLogTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [CarLogTests]
+    dependencies:
+      - target: CarLog
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+  CarLogUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [CarLogUITests]
+    dependencies:
+      - target: CarLog
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: CarLog
+schemes:
+  CarLog:
+    build:
+      targets:
+        CarLog: all
+        CarLogTests: [test]
+    test:
+      config: Debug
+      targets: [CarLogTests]
+  CarLogUI:
+    build:
+      targets:
+        CarLog: all
+        CarLogUITests: [test]
+    test:
+      config: Debug
+      targets: [CarLogUITests]
